@@ -9,13 +9,13 @@ COLOR SCHEME: Earthy Green
 
 
 :root {
-    --bg: #e3e8df;
-    --surface: #cad2c5;
-    --tile: #e3e8df;
-    --accent-soft: #84a98c;
-    --accent: #52796f;
-    --dark: #354f52;
-    --text: #2f3e46;
+    --bg: #000000;
+    --surface: #121212;
+    --tile: #1c1c1c;
+    --accent-soft: #b40730;
+    --accent: #f0425c;
+    --dark: #3d141f;
+    --text: #f2f2f2;
 }
 
 
@@ -41,6 +41,26 @@ body {
     padding: 0;
 }
 
+
+/* full-screen black hero with the eye image centered */
+.hero {
+    background-color: #000;
+    min-height: 100vh;
+    min-height: 100svh;       /* accounts for mobile browser toolbars */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 0 16px;     /* clears the fixed nav */
+    box-sizing: border-box;
+}
+
+.hero img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - 80px);
+    object-fit: contain;      /* never cropped, black fills any leftover space */
+}
 
 .section-container {
     width: 100%;
@@ -244,7 +264,7 @@ a {
     padding: 28px;
     --tile: var(--dark);
     --accent-soft: var(--accent);;
-    --text: var(--surface);
+    --text: var(--text);
 }
 
 
@@ -390,7 +410,7 @@ a {
     width: 100%;
     margin: 0;
     padding: 40px 20px 20px;
-    color: var(--bg);
+    color: var(--text);
     background-color: var(--dark);
     display: flex;
     flex-direction: column;
@@ -410,7 +430,7 @@ a {
 
 
 .contacts-list a {
-    color: var(--bg);
+    color: var(--text);
     text-underline-offset: 3px;
 }
 
