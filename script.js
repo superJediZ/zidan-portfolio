@@ -153,7 +153,7 @@ setActiveLink();
     const IMG_W = 1699;
     const PUPIL = { x: 847, y: 453, r: 26 };
 
-    const BLINK_MS = 800;
+    const BLINK_MS = 1000;
     const ZOOM_MS = 2400;
     const STAR_ZOOM = 1.35;           // the stars drift outward a little during the zoom
 
@@ -273,3 +273,100 @@ setActiveLink();
         });
     });
 })();
+
+// === Cursor Animation ===
+const canvas = document.getElementById("cursor-canvas");
+const ctx = canvas.getContext("2d");
+
+const mouse = { x: 0, y: 0 };
+const trail = [];
+
+const trailLength = 20;
+const cursorRadius = 5;
+const smoothness = 0.4;
+
+let visible = false;
+
+// Resize canvas to fit the screen
+function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+// Track mouse movement
+window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+
+    if (!visible) {
+        trail.length = 0;
+
+        for (let i = 0; i < trailLength; i++) {
+            trail.push({ x: mouse.x, y: mouse.y });
+        }
+
+        visible = true;
+    }
+});
+
+// Hide cursor when leaving the window
+document.addEventListener("mouseleave", () => {
+    visible = false;
+});
+
+// Animation loop
+function animate() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    if (visible) {
+        // Update trail positions
+        let x = mouse.x;
+        let y = mouse.y;
+
+        for (let i = 0; i < trail.length; i++) {
+            const point = trail[i];
+
+            point.x += (x - point.x) * smoothness;
+            point.y += (y - point.y) * smoothness;
+
+            x = point.x;
+            y = point.y;
+        }
+
+        // Draw the tapered trail
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        for (let i = 0; i < trail.length; i++) {
+            const current = trail[i];
+            const previous = i === 0 ? mouse : trail[i - 1];
+
+            const ratio = 1 - i / trail.length;
+
+            ctx.beginPath();
+            ctx.moveTo(previous.x, previous.y);
+            ctx.lineTo(current.x, current.y);
+
+            ctx.lineWidth = cursorRadius * 1.5 * ratio;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${ratio})`;
+            ctx.stroke();
+        }
+
+        // Draw solid white cursor
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, cursorRadius, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+animate();
