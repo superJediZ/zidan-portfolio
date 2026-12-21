@@ -422,13 +422,11 @@ a {
 /* tablet adjustment */
 @media (min-width: 768px) {
 
-
     .section-container {
         padding: 0 40px;
         gap: 75px;
         max-width: 900px;
     }
-
 
     .home-container {
         display: grid;
@@ -438,19 +436,16 @@ a {
         align-items: center;
     }
 
-
     .home-left {
         text-align: start;
         grid-column: 1;
         width: 100%;
     }
 
-
     .home-right {
         grid-column: 2;
         width: 100%;
     }
-
 
     #home-photo {
         width: 100%;
@@ -458,7 +453,6 @@ a {
         height: auto;
         margin: 0 auto;
     }
-
 
     .about-container {
         display: grid;
@@ -468,12 +462,10 @@ a {
         padding: 40px;
     }
 
-
     .about-left,
     .about-right {
         width: 100%;
     }
-
 
     #about-photo {
         width: 240px;
@@ -483,13 +475,10 @@ a {
         margin: 0 auto;
     }
 
-
     .language, .tool {
         width: 90px;
         height: 90px;
     }
-
-
 }
 
 
@@ -571,16 +560,17 @@ a {
         width: 100px;
         height: 100px;
     }
+}
 
     /* full-screen black hero with the eye image centered */
     .hero {
         background-color: #000;
         min-height: 100vh;
-        min-height: 100svh;       /* accounts for mobile browser toolbars */
+        min-height: 100svh; /* accounts for mobile browser toolbars */
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 64px 0 16px;     /* clears the fixed nav */
+        padding: 64px 0 16px; /* clears the fixed nav */
         box-sizing: border-box;
     }
 
@@ -589,7 +579,7 @@ a {
         width: 100%;
         height: auto;
         max-height: calc(100svh - 80px);
-        object-fit: contain;      /* never cropped, black fills any leftover space */
+        object-fit: contain; /* never cropped, black fills any leftover space */
     }
 
     /* heading for screen readers and search engines; the image carries the visible name */
@@ -603,7 +593,9 @@ a {
     }
 
     /* hero now sits above <main>, so the old top offset shrinks */
-    .section-container { margin-top: 60px; }
+    .section-container {
+        margin-top: 60px;
+    }
 
     /* Styling the starfield background */
     #starfield {
@@ -621,5 +613,155 @@ a {
     .hero { background-color: transparent; }
     .hero img { mix-blend-mode: screen; }
 
+
+/* ===== intro: click the eye -> blink -> zoom into the pupil -> reveal ===== */
+
+/* 1. Before the intro finishes: no scrolling, and nav / content / footer hidden */
+html[data-intro="idle"],
+html[data-intro="playing"] {
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
 }
 
+html[data-intro="idle"] body,
+html[data-intro="playing"] body { overflow: hidden; }
+
+.menu,
+main.section-container,
+.contact-container { transition: opacity 1.2s ease; }
+
+html[data-intro="idle"] .menu,
+html[data-intro="idle"] main.section-container,
+html[data-intro="idle"] .contact-container,
+html[data-intro="playing"] .menu,
+html[data-intro="playing"] main.section-container,
+html[data-intro="playing"] .contact-container {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* 2. When it's over, the hero leaves the page and the site starts at About */
+html[data-intro="done"] .hero { display: none; }
+
+/* 3. The hero: the stage is exactly the size of the image, so overlays line up */
+.hero { overflow: hidden; }
+
+.hero-stage {
+    position: relative;
+    width: min(100vw, calc((100svh - 80px) * 1.8348));   /* 1.8348 = 1699 / 926 */
+    aspect-ratio: 1699 / 926;
+}
+
+html[data-intro="idle"] .hero-stage { cursor: pointer; }
+
+/* portrait screens (phones): the emblem only fills ~47% of the image width,
+   so make the stage about twice as wide as the screen; the empty edges are cropped */
+@media (max-aspect-ratio: 1/1) {
+    .hero-stage {
+        width: 196vw;
+        max-width: none;
+        flex: none;
+    }
+}
+
+.hero-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: fill;
+    mix-blend-mode: normal;   /* the image now has its own transparency around the emblem */
+}
+
+/* eyelids */
+.blink {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.lid-top    { transform: translateY(-190px); }   /* open = slid out of the eye */
+.lid-bottom { transform: translateY(150px); }
+.lash       { opacity: 0; }
+
+/* invisible button over the eye: keyboard users can press it too */
+.eye-button {
+    position: absolute;
+    left: 38.8%;
+    top: 41%;
+    width: 22.4%;
+    height: 20.5%;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+}
+
+.eye-button:focus-visible {
+    outline: 3px solid var(--accent, #f0425c);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu,
+    main.section-container,
+    .contact-container { transition: none; }
+}
+
+
+/* ===== handwritten "click me" hint ===== */
+.hint {
+    position: absolute;
+    pointer-events: none;       /* clicks go through to the picture */
+    overflow: visible;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+}
+
+/* wide screens: text to the left of the emblem, arrow curving toward it */
+.hint-land { left: 3%; top: 37%; width: 21%; }
+.hint-port { display: none; }
+
+/* phones (portrait): text under the emblem, arrow pointing up at it */
+@media (max-aspect-ratio: 1/1) {
+    .hint-land { display: none; }
+    .hint-port {
+        display: block;
+        left: 50%;
+        top: 100%;
+        width: 58vw;
+        transform: translateX(-50%);
+        margin-top: 4px;
+    }
+}
+
+/* every pen stroke draws itself on, one after another (pathLength="1" lets us treat each as length 1) */
+.hint path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    animation: hint-draw 0.35s ease-out forwards;
+    animation-delay: calc(0.8s + var(--i) * 0.11s);
+}
+
+@keyframes hint-draw { to { stroke-dashoffset: 0; } }
+
+/* after it's written, the arrow nudges toward the eye every so often */
+.hint-land .hint-arrow { animation: hint-nudge-x 1.6s ease-in-out 4s infinite; }
+.hint-port .hint-arrow { animation: hint-nudge-y 1.6s ease-in-out 4s infinite; }
+@keyframes hint-nudge-x { 50% { transform: translateX(10px); } }
+@keyframes hint-nudge-y { 50% { transform: translateY(-10px); } }
+
+/* gone as soon as the intro starts */
+html:not([data-intro="idle"]) .hint { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hint path { animation: none; stroke-dashoffset: 0; }
+    .hint-land .hint-arrow,
+    .hint-port .hint-arrow { animation: none; }
+}
+
+Claude finished the response

@@ -131,3 +131,145 @@ setActiveLink();
         }
     });
 })();
+
+
+// === Intro: click the eye -> it blinks -> zoom into the pupil -> site is revealed ===
+// The <html data-intro="..."> attribute holds the current step:
+//   idle    = waiting for the click (scrolling locked, nav and content hidden)
+//   playing = blink + zoom animation running
+//   done    = hero gone, nav and About fade in, scrolling unlocked
+(function () {
+    const root = document.documentElement;
+    const stage = document.getElementById('heroStage');
+    if (!stage) return;                                   // no hero on this page
+
+    const stars = document.getElementById('starfield');
+    const lidTop = stage.querySelector('.lid-top');
+    const lidBottom = stage.querySelector('.lid-bottom');
+    const lash = stage.querySelector('.lash');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Where the pupil is inside hero.webp (pixels of the original 1699 x 926 image)
+    const IMG_W = 1699;
+    const PUPIL = { x: 847, y: 453, r: 26 };
+
+    const BLINK_MS = 800;
+    const ZOOM_MS = 2400;
+    const STAR_ZOOM = 1.35;           // the stars drift outward a little during the zoom
+
+    let state = 'idle';
+    let running = [];                 // animations we can cancel if the intro is replayed
+
+    // Always start at the top with scrolling locked
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+    root.dataset.intro = 'idle';
+
+    const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);   // easeInOutCubic
+
+    // 1. Blink: the lids slide shut, hold for a moment, then open again
+    function blink() {
+        const opts = { duration: BLINK_MS, easing: 'ease-in-out', fill: 'forwards' };
+        const top = lidTop.animate([
+            { transform: 'translateY(-190px)' },
+            { transform: 'translateY(0)', offset: 0.4 },
+            { transform: 'translateY(0)', offset: 0.55 },
+            { transform: 'translateY(-190px)' }
+        ], opts);
+        const bottom = lidBottom.animate([
+            { transform: 'translateY(150px)' },
+            { transform: 'translateY(0)', offset: 0.4 },
+            { transform: 'translateY(0)', offset: 0.55 },
+            { transform: 'translateY(150px)' }
+        ], opts);
+        const line = lash.animate([
+            { opacity: 0 },
+            { opacity: 1, offset: 0.4 },
+            { opacity: 1, offset: 0.55 },
+            { opacity: 0 }
+        ], opts);
+        running.push(top, bottom, line);
+        return Promise.all([top.finished, bottom.finished, line.finished]);
+    }
+
+    // 2. Zoom: scale the whole picture up around the pupil while sliding the pupil to the middle of the screen
+    function zoom() {
+        const rect = stage.getBoundingClientRect();
+        const k = rect.width / IMG_W;                           // image pixels -> screen pixels
+        const px = PUPIL.x * k, py = PUPIL.y * k;               // pupil inside the stage
+        const tx = window.innerWidth / 2 - (rect.left + px);    // how far the pupil must move to reach the screen center
+        const ty = window.innerHeight / 2 - (rect.top + py);
+
+        // final scale: big enough that the black pupil covers the entire screen
+        const S = (Math.hypot(window.innerWidth, window.innerHeight) / 2) / (PUPIL.r * k) * 1.35;
+
+        stage.style.transformOrigin = px + 'px ' + py + 'px';
+
+        // Many small steps so the zoom feels constant (scale grows exponentially, not linearly)
+        const frames = [];
+        const N = 48;
+        for (let i = 0; i <= N; i++) {
+            const t = i / N, e = ease(t);
+            frames.push({
+                offset: t,
+                transform: 'translate(' + (tx * e) + 'px, ' + (ty * e) + 'px) scale(' + Math.pow(S, e) + ')',
+                opacity: t < 0.82 ? 1 : 1 - (t - 0.82) / 0.18     // fade out at the end, revealing the stars
+            });
+        }
+        const zoomAnim = stage.animate(frames, { duration: ZOOM_MS, easing: 'linear', fill: 'forwards' });
+        running.push(zoomAnim);
+
+        if (stars) {
+            const starAnim = stars.animate(
+                [{ transform: 'scale(1)' }, { transform: 'scale(' + STAR_ZOOM + ')' }],
+                { duration: ZOOM_MS, easing: 'ease-in', fill: 'forwards' }
+            );
+            running.push(starAnim);
+        }
+        return zoomAnim.finished;
+    }
+
+    // 3. Reveal: hero disappears, nav + About fade in (CSS handles the fading)
+    function finish() {
+        running.forEach(a => a.cancel());
+        running = [];
+        stage.style.transformOrigin = '';
+        root.dataset.intro = 'done';
+        state = 'done';
+        window.scrollTo(0, 0);
+        if (typeof setActiveLink === 'function') setActiveLink();   // update the nav highlight
+        if (stars && !reduceMotion) {
+            stars.animate(
+                [{ transform: 'scale(' + STAR_ZOOM + ')' }, { transform: 'scale(1)' }],
+                { duration: 1400, easing: 'ease-out' }
+            );
+        }
+    }
+
+    function start() {
+        if (state !== 'idle') return;
+        state = 'playing';
+        root.dataset.intro = 'playing';
+        if (reduceMotion) { finish(); return; }          // skip the animation entirely
+        blink().then(zoom).then(finish);
+    }
+
+    // Clicking anywhere on the picture (or pressing the hidden button on the eye) starts it
+    stage.addEventListener('click', start);
+
+    // "Home" and the name in the nav bring the eye back
+    document.querySelectorAll('a[href="#home"]').forEach(link => {
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            if (state !== 'done') return;
+            running.forEach(a => a.cancel());
+            running = [];
+            stage.style.transformOrigin = '';
+            root.dataset.intro = 'idle';
+            state = 'idle';
+            window.scrollTo(0, 0);
+            if (typeof setActiveLink === 'function') setActiveLink();
+        });
+    });
+})();
