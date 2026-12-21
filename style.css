@@ -781,3 +781,72 @@ html:not([data-intro="idle"]) .hint { opacity: 0; }
     pointer-events: none;
     z-index: 9999;
 }
+
+/* ===== About Me as a table ===== */
+
+.info-table {
+    margin: 24px 0 0;
+    padding: 0;
+}
+
+/* one row = one label + one value */
+.info-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.8fr) 2fr;   /* label column, value column */
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    border-top: 1px solid var(--accent-soft);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.info-row:last-child { border-bottom: 1px solid var(--accent-soft); }
+
+/* small, spaced-out, monospaced label */
+.info-row dt {
+    margin: 0;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+/* big value */
+.info-row dd {
+    margin: 0;
+    font-size: clamp(12px, 1.9vw, 16px);
+    line-height: 1.3;
+}
+
+/* hover: tinted background, red bar on the left, row lifts like the tiles */
+.info-row:hover,
+.info-row:focus-within {
+    background-color: rgba(180, 7, 48, 0.16);
+    transform: translateY(-4px);
+    box-shadow: inset 3px 0 0 var(--accent), 0 8px 20px rgba(180, 7, 48, 0.35);
+}
+
+.info-row:hover dt,
+.info-row:focus-within dt {
+    color: var(--accent);
+    opacity: 1;
+}
+
+/* phones: label sits above its value */
+@media (max-width: 600px) {
+    .info-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 14px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .info-row { transition: none; }
+    .info-row:hover,
+    .info-row:focus-within { transform: none; }
+}
+
+Claude finished the response
