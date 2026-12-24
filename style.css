@@ -195,26 +195,122 @@ a {
 
 
 /* about photo settings */
+
+/* About left alignment */
 .about-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+
     width: clamp(185px, 60vw, 320px);
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* Circular photo border */
+.photo-container {
+    width: 100%;
     aspect-ratio: 1 / 1;
     padding: 6px;
+
     background-color: var(--accent);
     border-radius: 50%;
     box-sizing: border-box;
-    margin: 0 auto;
 }
 
-
+/* About photo settings */
 #about-photo {
-    width: clamp(180px, 55vw, 280px);
-    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
     object-fit: cover;
     display: block;
-    margin: 0 auto;
 }
 
+/*.about-left {*/
+/*    width: clamp(185px, 60vw, 320px);*/
+/*    aspect-ratio: 1 / 1;*/
+/*    padding: 6px;*/
+/*    background-color: var(--accent);*/
+/*    border-radius: 50%;*/
+/*    box-sizing: border-box;*/
+/*    margin: 0 auto;*/
+/*}*/
+
+
+/*#about-photo {*/
+/*    width: clamp(180px, 55vw, 280px);*/
+/*    aspect-ratio: 1 / 1;*/
+/*    border-radius: 50%;*/
+/*    object-fit: cover;*/
+/*    display: block;*/
+/*    margin: 0 auto;*/
+/*}*/
+
+/* Contact tile alignment */
+.contact-tiles {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+}
+
+/* Individual contact tiles */
+.contact-tile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 60px;
+    height: 60px;
+    box-sizing: border-box;
+
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+
+    text-decoration: none;
+
+    transition: transform 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Contact tile images */
+.contact-tile img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+
+    /*filter: brightness(0) invert(1);*/
+    transition: transform 0.3s ease;
+}
+
+/* Contact tile hover effects */
+.contact-tile:hover,
+.contact-tile:focus-visible {
+    transform: translateY(-6px);
+
+    background-color: rgba(240, 63, 92, 0.12);
+    border-color: var(--accent);
+
+    box-shadow: 0 0 18px rgba(240, 63, 92, 0.4);
+}
+
+/* Enlarge icon on hover */
+.contact-tile:hover img,
+.contact-tile:focus-visible img {
+    transform: scale(1.12);
+}
+
+/* Clicking animation */
+.contact-tile:active {
+    transform: translateY(-2px) scale(0.95);
+}
 
 .skills-container {
     display: flex;
