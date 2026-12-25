@@ -250,12 +250,8 @@ a {
     align-self: center;
     align-items: flex-start;
     color: var(--text);
-    background-color: var(--dark);
     border-radius: 14px;
     padding: 28px;
-    --tile: var(--dark);
-    --accent-soft: var(--accent);;
-    --text: var(--text);
 }
 
 /* aligning list of tiles */
@@ -270,9 +266,6 @@ a {
 .language, .tool {
     width: 75px;
     height: 75px;
-    border: 3px solid var(--accent-soft);
-    background: #293840;
-    text: var(--surface);
     border-radius: 16px;
     margin: 5px;
     display: flex;
@@ -410,7 +403,6 @@ a {
     margin: 0;
     padding: 40px 20px 20px;
     color: var(--text);
-    background-color: var(--dark);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -860,5 +852,83 @@ main.section-container,
     .fade-in {
         animation: none;
         opacity: 1;
+    }
+}
+
+/* ========================================
+   SKILLS AND CONTACT BACKGROUNDS
+   ======================================== */
+
+/* Skills section */
+.skills-container {
+    --text: #f2f2f2;
+
+    background: rgba(15, 15, 18, 0.68);
+    border: 1px solid var(--accent); /* rgba(255, 255, 255, 0.12) */
+    box-shadow: 0 0 80px rgba(240, 66, 92, 0.20);
+}
+
+/* Contact section */
+.contact-container {
+    background:
+            radial-gradient(
+                    ellipse at bottom,
+                    rgba(240, 66, 92, 0.12),
+                    transparent 70%
+            ),
+            rgba(10, 10, 12, 0.6);
+
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+}
+
+/* ========================================
+   LANGUAGE AND TOOL TILES
+   ======================================== */
+
+/* Default tile appearance */
+.skills-container :is(.language, .tool) {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: var(--text);
+}
+
+/* Make all icons off-white by default */
+.skills-container :is(.language, .tool):not(:hover) i,
+.skills-container :is(.language, .tool):not(:hover) i::before {
+    color: var(--text);
+}
+
+/* Tile hover appearance */
+.skills-container :is(.language, .tool):hover {
+    background: rgba(240, 66, 92, 0.09);
+    border-color: var(--accent);
+    box-shadow: 0 6px 20px rgba(240, 66, 92, 0.20);
+}
+
+/* Blender's original orange color */
+#blender:hover i {
+    color: #f5792a;
+}
+
+/* ========================================
+   SMOOTH TILE TRANSITIONS
+   ======================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* Tile transitions */
+    .skills-container :is(.language, .tool) {
+        transition:
+                transform 200ms,
+                background-color 250ms,
+                border-color 250ms,
+                box-shadow 250ms;
+    }
+
+    /* Icon color transitions */
+    .skills-container i,
+    .skills-container i::before {
+        transition: color 250ms;
     }
 }
