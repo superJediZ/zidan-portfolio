@@ -1168,3 +1168,279 @@ html { scrollbar-gutter: stable; }
 @media (max-width: 760px) {
     #project-view .project-details { padding-block: 20px 44px; }
 }
+
+
+/* Disable the touchscreen cursor */
+@media (hover: none), (pointer: coarse) {
+
+    #cursor-canvas {
+        display: none;
+    }
+}
+
+/* ========================================
+   MOBILE NAVIGATION
+   ======================================== */
+
+/* Hide menu button on desktop */
+.menu-toggle {
+    display: none;
+}
+
+@media (max-width: 850px) {
+
+    :root {
+        --nav-space: 72px;
+    }
+
+    /* Navigation layout */
+    .menu:has(.menu-toggle) {
+        display: flex;
+        flex-flow: row nowrap;
+        justify-content: space-between;
+        align-items: center;
+
+        padding: 8px 5vw;
+        gap: 8px;
+    }
+
+    /* Menu button */
+    .menu-toggle {
+        display: block;
+        min-height: 44px;
+        padding: 0 14px;
+
+        background: #141416;
+        color: var(--text);
+
+        font-family: "Manrope", sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+
+        border: 1px solid #ffffff38;
+        border-radius: 10px;
+    }
+
+    /* Active menu button */
+    .menu-toggle[aria-expanded="true"] {
+        border-color: var(--accent);
+    }
+
+    /* Dropdown menu */
+    .menu-toggle + ul {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+
+        display: none;
+
+        background: #0c0c0f;
+        padding: 8px 5vw 16px;
+
+        border-bottom: 1px solid var(--accent-soft);
+
+        max-height: calc(100svh - 64px);
+        overflow-y: auto;
+    }
+
+    /* Show dropdown when open */
+    .menu-toggle[aria-expanded="true"] + ul {
+        display: block;
+    }
+
+    /* Mobile navigation links */
+    .menu ul a {
+        display: flex;
+        align-items: center;
+
+        min-height: 48px;
+        font-size: 17px;
+        padding: 0 4px;
+    }
+
+    /* Highlight current section */
+    .menu ul a.active {
+        border-bottom-color: transparent;
+    }
+}
+
+/* ========================================
+   CUSTOM PROJECT ARROWS
+   ======================================== */
+
+.project-action::after,
+#project-view a::after {
+
+    content: "";
+
+    display: inline-block;
+
+    width: 1em;
+    height: 1em;
+
+    margin-left: 0.35em;
+    vertical-align: -0.12em;
+
+    background: currentColor;
+
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 19L19 5M6 5H19V18' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    -webkit-mask: var(--arrow) center / contain no-repeat;
+    mask: var(--arrow) center / contain no-repeat;
+}
+
+/* ========================================
+   ANIMATED HAMBURGER MENU
+   ======================================== */
+
+@media (max-width: 850px) {
+
+    /* Hamburger button */
+    .menu-toggle {
+        display: grid;
+        place-items: center;
+
+        width: 44px;
+        height: 44px;
+
+        padding: 0;
+        background: transparent;
+        border: 0;
+
+        touch-action: manipulation;
+    }
+
+    /* All three hamburger lines */
+    .menu-toggle::before,
+    .menu-toggle span,
+    .menu-toggle::after {
+
+        content: "";
+        grid-area: 1 / 1;
+
+        width: 24px;
+        height: 2px;
+
+        border-radius: 2px;
+        background: currentColor;
+
+        transition:
+                transform 300ms ease,
+                opacity 180ms ease;
+    }
+
+    /* Top line */
+    .menu-toggle::before {
+        transform: translateY(-7px);
+    }
+
+    /* Bottom line */
+    .menu-toggle::after {
+        transform: translateY(7px);
+    }
+
+    /* ====================================
+       TRANSFORM HAMBURGER INTO X
+       ==================================== */
+
+    /* Rotate top line */
+    .menu-toggle[aria-expanded="true"]::before {
+        transform: rotate(45deg);
+    }
+
+    /* Hide middle line */
+    .menu-toggle[aria-expanded="true"] span {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+
+    /* Rotate bottom line */
+    .menu-toggle[aria-expanded="true"]::after {
+        transform: rotate(-45deg);
+    }
+}
+
+/* ========================================
+   SLIDING MOBILE NAVIGATION
+   ======================================== */
+
+@media (max-width: 850px) {
+
+    /* Closed navigation panel */
+    .menu-toggle + ul {
+
+        display: block;
+        z-index: -1;
+
+        visibility: hidden;
+        pointer-events: none;
+
+        opacity: 0;
+        transform: translateY(-100%);
+
+        transition:
+                transform 450ms
+                cubic-bezier(.22, 1, .36, 1),
+
+                opacity 250ms ease,
+
+                visibility 0s 350ms;
+    }
+
+    /* Open navigation panel */
+    .menu-toggle[aria-expanded="true"] + ul {
+
+        visibility: visible;
+        pointer-events: auto;
+
+        opacity: 1;
+        transform: translateY(0);
+
+        transition-delay: 0s;
+    }
+
+    /* Keep logo and hamburger above dropdown */
+    .menu > .logo,
+    .menu-toggle {
+        position: relative;
+    }
+
+    /* Conceal menu behind navigation header */
+    .menu::before {
+        content: "";
+
+        position: absolute;
+        inset: 0;
+
+        background: var(--bg);
+        pointer-events: none;
+    }
+}
+
+/* ========================================
+   REDUCED MOTION
+   ======================================== */
+
+@media (max-width: 850px)
+and (prefers-reduced-motion: reduce) {
+
+    .menu-toggle::before,
+    .menu-toggle span,
+    .menu-toggle::after,
+    .menu-toggle + ul {
+        transition: none;
+    }
+}
+
+@media (max-width: 850px) {
+
+    .menu-toggle {
+        color: var(--text);
+        transition: color 300ms ease;
+    }
+
+    .menu-toggle[aria-expanded="true"] {
+        color: var(--accent);
+    }
+}

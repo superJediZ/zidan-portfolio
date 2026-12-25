@@ -274,6 +274,12 @@ function initStarfield() {
 
 // Each point follows the previous point to form a tapered trail.
 function initCursor() {
+    // Only initialize on mouse-compatible devices
+    if (!window.matchMedia(
+        '(hover: hover) and (pointer: fine)'
+    ).matches) {
+        return;
+    }
     const canvas = document.getElementById('cursor-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -301,7 +307,13 @@ function initCursor() {
     window.addEventListener('resize', resizeCanvas);
 
     // Track mouse movement
-    window.addEventListener('mousemove', (e) => {
+    window.addEventListener('pointermove', (e) => {
+
+        // Ignore touchscreen and stylus input
+        if (e.pointerType !== 'mouse') {
+            visible = false;
+            return;
+        }
         mouse.x = e.clientX;
         mouse.y = e.clientY;
 
@@ -557,7 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
             viewer.querySelector('.project-tech').textContent = card.querySelector('.project-tech').textContent;
             viewer.querySelector('#project-description').textContent = card.dataset.description;
             repo.href = card.dataset.repo || 'https://github.com/superJediZ?tab=repositories';
-            repo.textContent = card.dataset.repo ? 'View repository ↗' : 'Browse my GitHub repositories ↗';
+            repo.textContent = card.dataset.repo ? 'View repository' : 'Browse my GitHub repositories';
             viewer.showModal();
             viewer.scrollTop = 0;
             card.classList.add('is-open');
@@ -585,4 +597,88 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         closeProject();
     });
+})();
+
+(() => {
+
+    const nav = document.querySelector('.menu');
+    const links = nav.querySelector('ul');
+
+    // Create mobile menu button
+    const toggle = document.createElement('button');
+
+    toggle.type = 'button';
+    toggle.className = 'menu-toggle';
+
+    links.id ||= 'portfolio-links';
+
+    toggle.setAttribute('aria-controls', links.id);
+
+    // Create the middle hamburger line
+    toggle.append(document.createElement('span'));
+
+    links.before(toggle);
+
+    // Open and close menu
+    function setMenu(open) {
+
+        toggle.setAttribute(
+            'aria-expanded',
+            String(open)
+        );
+
+        toggle.setAttribute(
+            'aria-label',
+            open ? 'Close menu' : 'Open menu'
+        );
+    }
+
+    setMenu(false);
+
+    // Toggle menu
+    toggle.addEventListener('click', () => {
+
+        setMenu(
+            toggle.getAttribute('aria-expanded') !== 'true'
+        );
+    });
+
+    // Close when selecting a link or clicking outside
+    document.addEventListener('click', event => {
+
+        if (
+            !nav.contains(event.target) ||
+            event.target.closest('a')
+        ) {
+            setMenu(false);
+        }
+    });
+
+    // Close with Escape
+    document.addEventListener('keydown', event => {
+
+        if (
+            event.key === 'Escape' &&
+            toggle.getAttribute('aria-expanded') === 'true'
+        ) {
+            setMenu(false);
+            toggle.focus();
+        }
+    });
+
+    // Close when keyboard focus leaves the menu
+    nav.addEventListener('focusout', event => {
+
+        if (
+            event.relatedTarget &&
+            !nav.contains(event.relatedTarget)
+        ) {
+            setMenu(false);
+        }
+    });
+
+    // Reset menu when switching screen sizes
+    matchMedia('(max-width: 850px)')
+        .addEventListener('change', () => setMenu(false));
+
 })();
