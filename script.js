@@ -471,3 +471,118 @@ document.addEventListener('DOMContentLoaded', () => {
 
     syncIntro();
 });
+
+
+(() => {
+    const viewer = document.querySelector('#project-view');
+    const photo = viewer.querySelector('img');
+    const details = viewer.querySelector('.project-details');
+    const closeButton = viewer.querySelector('button');
+    const repo = viewer.querySelector('a');
+    const shade = document.createElement('div');
+    shade.className = 'project-shade';
+    viewer.prepend(shade);
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const openMs = 650;
+    const closeMs = 450;
+    let opener;
+    let closing = false;
+    let animations = [];
+
+    // Measure the visible image inside its object-fit: contain frame.
+    function measure(img, ratio) {
+        const rect = img.getBoundingClientRect();
+        const css = getComputedStyle(img);
+        const left = parseFloat(css.paddingLeft);
+        const top = parseFloat(css.paddingTop);
+        const width = img.clientWidth - left - parseFloat(css.paddingRight);
+        const height = img.clientHeight - top - parseFloat(css.paddingBottom);
+        const x = img.clientLeft + left + width / 2;
+        const y = img.clientTop + top + height / 2;
+        return {
+            x: rect.left + x, y: rect.top + y,
+            width: Math.min(width, height * ratio),
+            origin: x + 'px ' + y + 'px'
+        };
+    }
+
+    function play(back = false) {
+        const thumb = opener.querySelector('img');
+        const ratio = thumb.naturalWidth / thumb.naturalHeight;
+        const current = animations.map(a => {
+            const css = getComputedStyle(a.effect.target);
+            return { opacity: css.opacity, transform: css.transform };
+        });
+        animations.forEach(a => a.cancel());
+        animations = [];
+        if (reduced.matches || !photo.animate) return Promise.resolve();
+
+        const small = measure(thumb, ratio);
+        const large = measure(photo, ratio);
+        const scale = small.width / large.width;
+        const slide = Number.isFinite(scale) && scale > 0 && large.y > 0;
+        const dx = small.x - large.x;
+        const dy = small.y - large.y;
+        photo.style.transformOrigin = large.origin;
+        const start = slide
+            ? { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 1 }
+            : { transform: 'none', opacity: 0 };
+        const end = { transform: 'none', opacity: 1 };
+
+        function tween(element, from, to, duration, delay = 0) {
+            const first = back ? (current[animations.length] || to) : from;
+            animations.push(element.animate([first, back ? from : to], {
+                duration, delay, fill: 'both',
+                easing: 'cubic-bezier(.65, 0, .25, 1)'
+            }));
+        }
+
+        tween(photo, start, end, back ? closeMs : openMs);
+        tween(shade, { opacity: 0 }, { opacity: 1 }, back ? 350 : 410, back ? 100 : 0);
+        tween(details, { opacity: 0, transform: 'translateY(14px)' },
+            end, back ? 170 : 360, back ? 0 : 265);
+        tween(closeButton, { opacity: 0 }, { opacity: 1 }, back ? 120 : 210, back ? 0 : 330);
+        return Promise.allSettled(animations.map(a => a.finished));
+    }
+
+    for (const card of document.querySelectorAll('#projects .project')) {
+        card.addEventListener('click', () => {
+            if (viewer.open) return;
+            opener = card;
+            const thumb = card.querySelector('img');
+            photo.src = thumb.currentSrc || thumb.src;
+            photo.alt = thumb.alt;
+            viewer.querySelector('h2').textContent = card.querySelector('strong').textContent;
+            viewer.querySelector('.project-tech').textContent = card.querySelector('.project-tech').textContent;
+            viewer.querySelector('#project-description').textContent = card.dataset.description;
+            repo.href = card.dataset.repo || 'https://github.com/superJediZ?tab=repositories';
+            repo.textContent = card.dataset.repo ? 'View repository ↗' : 'Browse my GitHub repositories ↗';
+            viewer.showModal();
+            viewer.scrollTop = 0;
+            card.classList.add('is-open');
+            play();
+        });
+    }
+
+    async function closeProject() {
+        if (closing || !viewer.open) return;
+        closing = true;
+        try {
+            await play(true);
+        } finally {
+            animations.forEach(a => a.cancel());
+            animations = [];
+            opener.classList.remove('is-open');
+            viewer.close();
+            opener.focus({ preventScroll: true });
+            closing = false;
+        }
+    }
+
+    closeButton.addEventListener('click', closeProject);
+    viewer.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeProject();
+    });
+})();

@@ -1053,3 +1053,118 @@ main.section-container,
     }
 
 }
+
+/* Project cards */
+#projects .example-projects-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 20px;
+    width: 100%;
+}
+#projects .project {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    font: inherit;
+    color: var(--text);
+    background: #101013;
+    border: 1px solid #ffffff26;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform .25s, border-color .25s;
+}
+#projects .project::before { content: none; }
+#projects .project:is(:hover, :focus-visible) { border-color: var(--accent); }
+#projects .project img {
+    position: static;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    padding: 12px;
+    object-fit: contain;
+    background: radial-gradient(ellipse at top, #29232a, #09090d);
+    border-bottom: 1px solid #ffffff18;
+}
+.project-copy { display: grid; padding: 20px; gap: 10px; }
+.project-copy strong { font: 400 1.6rem/1.12 "DM Serif Display", Georgia, serif; }
+.project-tech { font: 600 .78rem/1.5 monospace; color: #ff758a; }
+.project-action { margin: auto 20px 20px; font-weight: 600; font-size: .95rem; }
+
+/* Full-screen project viewer */
+html:has(#project-view[open]) { overflow: hidden; }
+#project-view {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: #0e0e11;
+    color: var(--text);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+#project-view::backdrop { background: #0009; }
+#project-view[open] { display: grid; grid-template-columns: 1fr 1fr; }
+#project-view, #project-view * { cursor: auto !important; }
+#project-view :is(button, a) { cursor: pointer !important; }
+#project-view img {
+    width: 100%;
+    height: 100dvh;
+    padding: clamp(20px, 4vw, 72px);
+    object-fit: contain;
+    background: radial-gradient(ellipse, #282128, #070709);
+}
+.project-details {
+    min-width: 0;
+    align-self: center;
+    padding: 88px clamp(24px, 5vw, 88px) 56px;
+}
+#project-title { font-size: clamp(2.3rem, 4.8vw, 5rem); }
+#project-description { color: #d2d2d8; font-size: 1.1rem; max-width: 48ch; }
+#project-view button, #project-view a {
+    color: white;
+    background: #17171b;
+    border: 1px solid #ffffff45;
+    border-radius: 10px;
+    font: 600 1rem "Manrope", sans-serif;
+    padding: 12px 18px;
+}
+#project-view button { position: fixed; top: 18px; right: 18px; z-index: 1; }
+#project-view a { display: inline-block; margin-top: 14px; background: #b40730; }
+#project-view :is(button, a):hover { border-color: white; }
+@media (max-width: 760px) {
+    #project-view[open] { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    #project-view img { height: 46dvh; padding: 66px 16px 12px; }
+    .project-details { padding: 24px 24px 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #projects .project { transition: none; }
+}
+
+/* Shared project image transition */
+html { scrollbar-gutter: stable; }
+#project-view, #project-view::backdrop, #project-view img {
+    background: transparent;
+}
+#project-view { isolation: isolate; overflow-x: hidden; }
+.project-shade {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at 24% 45%, #211d27, #0e0e11 65%);
+}
+#project-view img { position: relative; z-index: 1; min-width: 0; }
+#project-view button { z-index: 2; }
+#projects .project.is-open img { visibility: hidden; }
+#projects .project:hover { transform: none; }
+#project-view .project-details { padding-block: 68px 32px; }
+#project-view #project-title { margin: 8px 0 16px; }
+@media (max-width: 760px) {
+    #project-view .project-details { padding-block: 20px 44px; }
+}

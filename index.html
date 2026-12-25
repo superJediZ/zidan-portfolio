@@ -422,46 +422,57 @@
 
     <!-- Projects -->
     <section class="projects-container" id="projects">
-        <h2 class="header-center">Projects</h2>
-        <div class="example-projects-container">
-            <article
-                    class="project"
-                    tabindex="0"
-                    id="amaze-drone"
-                    style="--img: url('./images/amaze-drone.png')"
-                    data-name="Drone Hand Mirroring">
-                <img src="./images/amaze-drone.png" alt="Photo of AMAZE Drone mirroring hand motion">
-                <div class="project-info">
-                    <h3>Drone Hand Mirroring</h3>
-                    <p>A Python program that makes a drone follow and move away from a moving hand</p>
-                </div>
-            </article>
-            <article
-                    class="project"
-                    tabindex="0"
-                    id="doodle-jump"
-                    style="--img: url('./images/doodle-jump.png')"
-                    data-name="Doodle Jump">
-                <img src="./images/doodle-jump.png" alt="Screenshot of my Java Doodle Jump game">
-                <div class="project-info">
-                    <h3>Doodle Jump</h3>
-                    <p>A Java recreation of the classic Doodle Jump game</p>
-                </div>
-            </article>
-            <article
-                    class="project"
-                    tabindex="0"
-                    id="etch-a-sketch"
-                    style="--img: url('./images/etch-a-sketch.png')"
-                    data-name="Etch-A-Sketch">
-                <img src="./images/etch-a-sketch.png" alt="Screenshot of Etch-A-Sketch">
-                <div class="project-info">
-                    <h3>Etch-A-Sketch</h3>
-                    <p>An HTML and CSS recreation of an Etch-A-Sketch used for pixelated character development</p>
-                </div>
-            </article>
-        </div>
-    </section>
+            <h2 class="header-center">Projects</h2>
+            <div class="example-projects-container">
+
+                <button type="button" class="project" id="amaze-drone"
+                        aria-haspopup="dialog" aria-controls="project-view"
+                        data-repo="https://github.com/booleansarebinary/amaze-autonomous-drone"
+                        data-description="I built a Python program that uses hand movement to guide a drone. Moving my hand changes how the drone responds, bringing it closer or sending it away. I wanted to see how a gesture captured by a camera could become a physical control.">
+                    <img src="./images/amaze-drone.png" alt="Drone responding to a hand gesture">
+                    <span class="project-copy">
+                <span class="project-tech">Python · Computer vision</span>
+                <strong>Drone Hand Mirroring</strong>
+            </span>
+                    <span class="project-action">View project ↗</span>
+                </button>
+
+                <button type="button" class="project" id="doodle-jump"
+                        aria-haspopup="dialog" aria-controls="project-view"
+                        data-repo="https://github.com/superJediZ/doodle-jump"
+                        data-description="I recreated Doodle Jump in Java. The player steers from platform to platform to keep climbing. The part I wanted to explore was how movement, timing, and landing on a platform work together to make the next jump feel predictable.">
+                    <img src="./images/doodle-jump.png" alt="Gameplay from my Java platformer">
+                    <span class="project-copy">
+                <span class="project-tech">Java · Game development</span>
+                <strong>Doodle Jump</strong>
+            </span>
+                    <span class="project-action">View project ↗</span>
+                </button>
+
+                <button type="button" class="project" id="etch-a-sketch"
+                        aria-haspopup="dialog" aria-controls="project-view"
+                        data-repo="https://github.com/superJediZ/etch-a-sketch"
+                        data-description="I built a browser-based drawing tool for creating pixel characters. Each square in the grid acts as one pixel, so a few changes can reshape a character’s silhouette or expression. I used HTML and CSS for the grid and JavaScript to make it respond to the user.">
+                    <img src="./images/etch-a-sketch.png" alt="Pixel art in the Etch-A-Sketch drawing grid">
+                    <span class="project-copy">
+                <span class="project-tech">HTML · CSS · JavaScript</span>
+                <strong>Etch-A-Sketch</strong>
+            </span>
+                    <span class="project-action">View project ↗</span>
+                </button>
+            </div>
+        </section>
+
+        <dialog id="project-view" aria-labelledby="project-title">
+            <button type="button" autofocus>Close ×</button>
+            <img alt="">
+            <div class="project-details">
+                <h2 id="project-title"></h2>
+                <p class="project-tech"></p>
+                <p id="project-description"></p>
+                <a target="_blank" rel="noopener noreferrer">View repository ↗</a>
+            </div>
+        </dialog>
 
 </main>
 
