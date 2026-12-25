@@ -1,5 +1,6 @@
-/* Theme colors */
+/* Portfolio Settings */
 :root {
+    /* Theme colors */
     --bg: #000000;
     --surface: #121212;
     --tile: #1c1c1c;
@@ -7,6 +8,11 @@
     --accent: #f0425c;
     --dark: #3d141f;
     --text: #f2f2f2;
+    --fade-delay: 0ms;
+    --fade-column: 0;
+    --fade-duration: 900ms;
+    --skill-stagger: 100ms;
+    --project-stagger: 200ms;
 }
 
 /* Base layout and typography */
@@ -566,9 +572,7 @@ html[data-intro="playing"] {
 html[data-intro="idle"] body,
 html[data-intro="playing"] body { overflow: hidden; }
 
-.menu,
-main.section-container,
-.contact-container { transition: opacity 1.2s ease; }
+.menu { transition: opacity 1.2s ease; }
 
 html[data-intro="idle"] .menu,
 html[data-intro="idle"] main.section-container,
@@ -788,4 +792,73 @@ html:not([data-intro="idle"]) .hint { opacity: 0; }
     .info-row { transition: none; }
     .info-row:hover,
     .info-row:focus-within { transform: none; }
+}
+
+/* === Scroll Fade and Slide Animations === */
+
+main.section-container,
+.contact-container {
+    transition: none;
+}
+
+/* === Animation Settings === */
+
+/* Language and tool tile stagger */
+.language,
+.tool {
+    --fade-delay: calc(
+            var(--fade-column) * var(--skill-stagger)
+    );
+}
+
+/* Project tile stagger */
+.project {
+    --fade-delay: calc(
+            var(--fade-column) * var(--project-stagger)
+    );
+}
+
+/* Fade in while sliding slightly upward */
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        translate: 0 12px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* About section and scrolling elements */
+    html[data-intro="done"] #about,
+    .fade-in {
+        animation: rise-in 750ms
+        cubic-bezier(.22, 1, .36, 1)
+        var(--fade-delay, 0ms)
+        backwards;
+    }
+
+    /* Hide elements until they enter the viewport */
+    .fade-pending {
+        opacity: 0;
+    }
+
+    /* Make keyboard-focused elements visible */
+    .fade-pending:focus-within,
+    .fade-in:focus-within {
+        animation: none;
+        opacity: 1;
+    }
+}
+
+@media print {
+    .fade-pending,
+    .fade-in {
+        animation: none;
+        opacity: 1;
+    }
 }

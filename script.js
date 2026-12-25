@@ -371,3 +371,93 @@ function initCursor() {
 
     drawCursor();
 }
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    // Avoid running the previous fade script twice
+    if (typeof initScrollReveals === 'function') return;
+
+    // Respect reduced motion preferences
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const root = document.documentElement;
+
+    // Elements that will animate while scrolling
+    const items = document.querySelectorAll(
+        '#skills > h2, #skills > h3, .language, .tool, ' +
+        '#projects > h2, .project, #contact'
+    );
+
+    const pending = new Set();
+
+    // Check which elements have entered the viewport
+    function reveal() {
+
+        const bottom =
+            scrollY + innerHeight >= root.scrollHeight - 2;
+
+        const rows = new Map();
+
+        for (const item of pending) {
+
+            const top = Math.round(
+                item.getBoundingClientRect().top
+            );
+
+            // Trigger at 80% of the viewport height
+            if (!bottom && top > innerHeight * 0.8) {
+                continue;
+            }
+
+            // Stagger language, tool, and project tiles
+            if (item.matches('.language, .tool, .project')) {
+
+                const column = rows.get(top) || 0;
+
+                item.style.setProperty('--fade-column', column);
+
+                rows.set(top, column + 1);
+            }
+
+            // Start the animation
+            item.classList.replace('fade-pending', 'fade-in');
+
+            // Prevent repeated animations
+            pending.delete(item);
+        }
+    }
+
+    // Wait for the eye animation to finish
+    function syncIntro() {
+
+        pending.clear();
+
+        for (const item of items) {
+
+            item.classList.remove('fade-in', 'fade-pending');
+
+            if (root.dataset.intro === 'done') {
+                item.classList.add('fade-pending');
+                pending.add(item);
+            }
+        }
+
+        reveal();
+    }
+
+    // Detect when the hero finishes or restarts
+    new MutationObserver(syncIntro).observe(root, {
+        attributeFilter: ['data-intro']
+    });
+
+    // Check elements during scrolling and resizing
+    window.addEventListener('scroll', reveal, {
+        passive: true
+    });
+
+    window.addEventListener('resize', reveal);
+
+    syncIntro();
+});
