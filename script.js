@@ -386,8 +386,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Elements that will animate while scrolling
     const items = document.querySelectorAll(
-        '#skills > h2, #skills > h3, .language, .tool, ' +
-        '#projects > h2, .project, #contact'
+        '#about .about-left, ' +
+        '#about h2, ' +
+        '#about .info-row, ' +
+        '#skills '+
+        '#skills > h2, ' +
+        '#skills > h3, ' +
+        '.language, ' +
+        '.tool, ' +
+        '#projects ' +
+        '#projects > h2, ' +
+        '.project, ' +
+        '#contact'
     );
 
     const pending = new Set();

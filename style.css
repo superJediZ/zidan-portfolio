@@ -13,6 +13,7 @@
     --fade-duration: 900ms;
     --skill-stagger: 100ms;
     --project-stagger: 200ms;
+    --nav-space: 76px;
 }
 
 /* Base layout and typography */
@@ -35,25 +36,50 @@ body {
     width: 100%;
     max-width: 1250px;
     margin: 60px auto 0;
+    gap: clamp(36px, 5vw, 64px);
     padding: 0 20px;
     display: flex;
     flex-direction: column;
-    gap: 50px;
     box-sizing: border-box;
 }
 
-/* heading font-family */
-h1, h2, h3 {
-    font-family: "DM Serif Display", serif;
-    margin: 0;
+/*!* heading font-family *!*/
+/*h1, h2, h3 {*/
+/*    font-family: "DM Serif Display", serif;*/
+/*    margin: 0;*/
+/*}*/
+
+/*!* text settings *!*/
+/*h1 { font-size: clamp(44px, 6vw, 80px); }*/
+
+/*h2 { font-size: clamp(32px, 4vw, 48px); }*/
+
+/*h3 { font-size: clamp(18px, 2vw, 22px); }*/
+
+/* ========================================
+   TYPOGRAPHY
+   ======================================== */
+
+/* Main headings */
+h1, h2 {
+    font-family: "DM Serif Display", Georgia, serif;
+    font-weight: 400;
+    line-height: 0.9;
 }
 
-/* text settings */
-h1 { font-size: clamp(44px, 6vw, 80px); }
+/* Section headings */
+h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+}
 
-h2 { font-size: clamp(32px, 4vw, 48px); }
+/* Subheadings */
+h3 {
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.3;
+}
 
-h3 { font-size: clamp(18px, 2vw, 22px); }
 
 p {
     font-size: clamp(15px, 1.2vw, 18px);
@@ -69,7 +95,7 @@ p {
 .about-container,
 .skills-container,
 .projects-container {
-    padding: clamp(28px, 5vw, 60px);
+    padding: clamp(16px, 3vw, 32px);
     box-sizing: border-box;
     width: 100%;
 }
@@ -101,7 +127,7 @@ html { scroll-behavior: smooth; }
 /* in-page links stop at the correct spot */
 section[id],
 footer[id] {
-    scroll-margin-top: 90px;
+    scroll-margin-top: var(--nav-space);
 }
 
 /* creating uniform spacing for navigation links */
@@ -138,7 +164,6 @@ a {
     display: flex;
     flex-direction: column;
     gap: 30px;
-    padding: 28px 20px;
 }
 
 .about-left,
@@ -252,6 +277,20 @@ a {
     color: var(--text);
     border-radius: 14px;
     padding: 28px;
+}
+
+#skills {
+    padding: clamp(16px, 3vw, 32px);
+    gap: 0;
+}
+
+#skills h2 {
+    margin: 25px 0 10px;
+}
+
+/* Languages and Tools headings */
+#skills h3 {
+    margin: 22px 0 10px;
 }
 
 /* aligning list of tiles */
@@ -441,7 +480,6 @@ a {
         grid-template-columns: 1fr 1.5fr;
         align-items: center;
         gap: 50px;
-        padding: 40px;
     }
 
     .about-left,
@@ -826,7 +864,7 @@ main.section-container,
 @media (prefers-reduced-motion: no-preference) {
 
     /* About section and scrolling elements */
-    html[data-intro="done"] #about,
+    html[data-intro="done"] #intro,
     .fade-in {
         animation: rise-in 750ms
         cubic-bezier(.22, 1, .36, 1)
@@ -931,4 +969,87 @@ main.section-container,
     .skills-container i::before {
         transition: color 250ms;
     }
+}
+
+/* ========================================
+   PERSONAL INTRODUCTION
+   ======================================== */
+
+/* Introduction layout */
+.intro {
+    grid-column: 1 / -1;
+    display: grid;
+    align-items: center;
+    gap: clamp(1.75rem, 5vw, 4rem);
+
+    padding-bottom: 3rem;
+    border-bottom: 1px solid #ffffff26;
+    margin-top: 30px;
+}
+
+/* Main introduction heading */
+.intro h2 {
+    font-size: clamp(2.6rem, 6vw, 4.75rem);
+    letter-spacing: -0.035em;
+}
+
+/* Introduction paragraphs */
+.intro p {
+    max-width: 48ch;
+
+    color: #c7c7ce;
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    line-height: 1.7;
+}
+
+/* Highlighted text */
+.intro strong,
+.intro a {
+    color: var(--text);
+}
+
+/* Crimson period and link hover */
+.intro h2 span,
+.intro a:hover {
+    color: var(--accent);
+}
+
+/* Small introduction label */
+.intro .eyebrow {
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.5;
+
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ff657c;
+}
+
+/* Explore projects link */
+.intro a {
+    display: inline-block;
+    margin-top: 0.5rem;
+
+    font-weight: 700;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.4em;
+}
+
+/* Seattle photograph */
+.intro img {
+    width: min(100%, 22rem);
+    height: auto;
+
+    justify-self: center;
+    border-radius: 1rem;
+}
+
+/* Tablet and desktop layout */
+@media (min-width: 768px) {
+
+    .intro {
+        grid-template-columns: 1.35fr 1fr;
+    }
+
 }
