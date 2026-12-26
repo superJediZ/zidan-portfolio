@@ -619,8 +619,86 @@ document.addEventListener('DOMContentLoaded', () => {
 
     links.before(toggle);
 
+    // ========================================
+// Navigation stagger settings
+// ========================================
+
+    const mobile = matchMedia('(max-width: 850px)');
+
+    const count = links.children.length;
+
+// Store the final navigation link's index
+    links.style.setProperty('--last', count - 1);
+
+// Assign an animation order to each link
+    Array.from(links.children).forEach((item, i) => {
+
+        item.style.setProperty('--order', i);
+
+    });
+
+// ========================================
+// Scroll progress indicator
+// ========================================
+
+// Create progress bar
+    const bar = document.createElement('span');
+
+    bar.className = 'scroll-track';
+
+    bar.setAttribute('aria-hidden', 'true');
+
+    nav.append(bar);
+
+// Calculate scroll percentage
+    function updateProgress() {
+
+        const root = document.documentElement;
+
+        const range =
+            root.scrollHeight - root.clientHeight;
+
+        const fraction = range > 0
+            ? Math.max(0, Math.min(1, window.scrollY / range))
+            : 0;
+
+        // Update progress bar width
+        bar.style.setProperty(
+            '--progress',
+            fraction * 100 + '%'
+        );
+
+        // Show star once scrolling begins
+        bar.classList.toggle('started', fraction > 0);
+    }
+
+// Update when scrolling or resizing
+    window.addEventListener(
+        'scroll',
+        updateProgress,
+        { passive: true }
+    );
+
+    window.addEventListener('resize', updateProgress);
+
+    window.addEventListener('pageshow', updateProgress);
+
+// Recalculate if page height changes
+    if ('ResizeObserver' in window) {
+
+        new ResizeObserver(updateProgress)
+            .observe(document.body);
+
+    }
+
+// Set initial progress
+    updateProgress();
+
     // Open and close menu
     function setMenu(open) {
+
+        // Disable hidden navigation links
+        links.inert = mobile.matches && !open;
 
         toggle.setAttribute(
             'aria-expanded',

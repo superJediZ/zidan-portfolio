@@ -1444,3 +1444,148 @@ and (prefers-reduced-motion: reduce) {
         color: var(--accent);
     }
 }
+
+/* ========================================
+   STAGGERED MOBILE NAVIGATION
+   ======================================== */
+
+@media (max-width: 850px)
+and (prefers-reduced-motion: no-preference) {
+
+    /* Animation timing settings */
+    .menu-toggle + ul {
+
+        --step: 55ms;
+        --exit-step: 35ms;
+
+        --wait: calc(
+                140ms + var(--last) * var(--exit-step)
+        );
+
+        /* Wait for links to disappear before closing */
+        transition:
+                transform 220ms ease-in var(--wait),
+
+                opacity 220ms ease-in var(--wait),
+
+                visibility 0s
+                calc(var(--wait) + 220ms);
+    }
+
+    /* Opening navigation panel */
+    .menu-toggle[aria-expanded="true"] + ul {
+
+        transition:
+                transform 350ms
+                cubic-bezier(.22, 1, .36, 1),
+
+                opacity 200ms ease,
+
+                visibility 0s;
+    }
+
+    /* Default and closing link animation */
+    .menu-toggle + ul > li {
+
+        opacity: 0;
+        transform: translateY(-8px);
+
+        transition:
+                opacity 140ms ease,
+                transform 140ms ease;
+
+        /* Reverse stagger */
+        transition-delay: calc(
+                (var(--last) - var(--order))
+                * var(--exit-step)
+        );
+    }
+
+    /* Opening link animation */
+    .menu-toggle[aria-expanded="true"] + ul > li {
+
+        opacity: 1;
+        transform: translateY(0);
+
+        transition-duration: 220ms;
+
+        /* Forward stagger */
+        transition-delay: calc(
+                90ms + var(--order) * var(--step)
+        );
+    }
+}
+
+/* ========================================
+   SCROLL PROGRESS INDICATOR
+   ======================================== */
+
+/* Remove existing navigation border */
+.menu {
+    border-bottom: 0;
+}
+
+/* Unfilled progress track */
+.scroll-track {
+
+    --progress: 0%;
+
+    position: absolute;
+
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    height: 2px;
+
+    z-index: 2;
+    pointer-events: none;
+
+    background: rgba(240, 66, 92, 0.22);
+}
+
+/* Filled crimson progress line */
+.scroll-track::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    width: var(--progress);
+
+    background: linear-gradient(
+            90deg,
+            #b40730,
+            #f0425c 80%,
+            #ffafbb
+    );
+}
+
+/* Glowing star at the leading edge */
+.scroll-track.started::after {
+
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+
+    left: clamp(
+            3px,
+            var(--progress),
+            100% - 3px
+    );
+
+    transform: translate(-50%, -50%);
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: white;
+}
