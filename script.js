@@ -702,3 +702,27 @@ document.addEventListener('DOMContentLoaded', () => {
         .addEventListener('change', () => setMenu(false));
 
 })();
+
+(() => {
+    const button = document.getElementById('copy-email');
+    const email = document.querySelector('#contact .email-row a');
+    const status = document.getElementById('copy-status');
+    let timer;
+    button.hidden = false;
+
+    button.addEventListener('click', async () => {
+        clearTimeout(timer);
+        try {
+            await navigator.clipboard.writeText(email.textContent.trim());
+            status.textContent = 'Email copied.';
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(email);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            status.textContent = 'Address selected. Use your device’s Copy command.';
+        }
+        timer = setTimeout(() => { status.textContent = ''; }, 4000);
+    });
+})();

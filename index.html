@@ -490,48 +490,79 @@
 </main>
 
 <!-- Contact -->
-<footer class="contact-container" id="contact">
-    <h2 class="header-center">Contact</h2>
-    <div class="contacts-list">
-        <a
-                class="contact-tile"
-                href="mailto:zidan9k@gmail.com"
-                aria-label="Send me an email"
-                title="Email">
-            <img src="./images/email.jpeg" alt="">
-        </a>
+<footer class="contact-container" id="contact"
+        aria-labelledby="contact-title">
 
-        <a
-                class="contact-tile"
-                href="https://www.linkedin.com/in/zidan-kutub/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Connect with me on LinkedIn"
-                title="LinkedIn">
-            <img src="./images/linkedin.png" alt="">
-        </a>
+        <div class="contact-invite">
 
-        <a
-                class="contact-tile"
-                href="https://github.com/superJediZ"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="See my GitHub"
-                title="GitHub">
-            <img src="./images/github.png" alt="">
-        </a>
+            <!-- Contact Information -->
+            <div>
 
-        <a
-                class="contact-tile"
-                href="https://www.instagram.com/superjediz/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="See my Instagram"
-                title="Instagram">
-            <img src="./images/instagram.png" alt="">
-        </a>
+                <h2 id="contact-title">
+                    Let’s connect<span>.</span>
+                </h2>
 
-    </div>
+                <p class="contact-note">
+                    I'm always open to new opportunities and interesting conversations.
+                </p>
+
+                <div class="email-row">
+
+                    <a href="mailto:zidan9k@gmail.com">
+                        zidan9k@gmail.com
+                    </a>
+
+                    <button type="button" id="copy-email">
+                        Copy email
+                    </button>
+
+                </div>
+
+                <span id="copy-status"
+                      role="status"></span>
+
+                <nav aria-label="Social profiles">
+
+                    <a href="https://www.linkedin.com/in/zidan-kutub/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        LinkedIn
+                    </a>
+
+                    <a href="https://github.com/superJediZ"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        GitHub
+                    </a>
+
+                    <a href="https://www.instagram.com/superjediz/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Instagram
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <!-- Celestial eye SVG goes here -->
+            <svg class="contact-eye" viewBox="0 0 320 240" fill="none"
+                 stroke="currentColor" aria-hidden="true">
+                <g transform="rotate(-25 160 120)">
+                    <ellipse cx="160" cy="120" rx="157" ry="76" opacity=".28"/>
+                    <ellipse cx="160" cy="120" rx="143" ry="68" stroke="var(--accent)" stroke-dasharray="136 14 3 8 54 490"/>
+                    <circle cx="317" cy="120" r="3" fill="currentColor" stroke="none"/>
+                </g>
+                <circle cx="160" cy="120" r="92" stroke-dasharray="1 7" opacity=".6"/>
+                <path d="M64 120Q160 24 256 120Q160 216 64 120Z" stroke-width="2"/>
+                <circle cx="160" cy="120" r="42" stroke="var(--accent)" stroke-width="2"/>
+                <circle cx="160" cy="120" r="35" opacity=".5"/>
+                <path d="M160 96Q161 119 180 120Q161 121 160 144Q159 121 140 120Q159 119 160 96Z" fill="currentColor"/>
+                <path d="M60 52h16m-8-8v16M257 185h12m-6-6v12" stroke="var(--accent)"/>
+            </svg>
+
+        </div>
+
 </footer>
 
 <!-- Cursor trail -->
